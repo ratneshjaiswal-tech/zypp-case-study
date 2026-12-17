@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zypp Break Planner</title>
+<meta name="description" content="Product case study by Ratnesh Jaiswal: why Zypp Electric's fleet utilisation dropped to 70-80% in the 2026 festive season, and a simple fix with a clickable prototype.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Zypp Break Planner - a product case study">
+<meta property="og:description" content="This Diwali, Zypp had the scooters and the orders. The riders had gone home. Verified numbers, a simple fix and a clickable prototype.">
+<meta property="og:url" content="https://ratneshjaiswal-tech.github.io/zypp-case-study/">
+<meta property="og:image" content="https://ratneshjaiswal-tech.github.io/zypp-case-study/zypp-thumb.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#08140f);--ink:light-dark(#212121,#e8f5ef);--mute:light-dark(#5f6670,#9fb8ad);--card:light-dark(#f3faf7,#0f1f19);--line:light-dark(#dbe7e1,#1f3a30);--acc:#00bd84;--acct:light-dark(#05966a,#34d399);--deep:#064e3b;--mint:light-dark(#d1fae5,#0d3b2e);--amb:light-dark(#fef3c7,#3a2e05);--ambt:light-dark(#92400e,#fcd34d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;margin:.25em 0 .4em;letter-spacing:-.02em;max-width:19ch}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;font-weight:800;margin:0 0 .5em;letter-spacing:-.01em;max-width:26ch}
+h3{font-size:18px;margin:0 0 .35em}
+p{margin:0 0 1em;max-width:66ch}
+a{color:var(--acct);font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}a:hover{color:var(--acc)}
+.small{font-size:13px;color:var(--mute)}
+.lead{font-size:clamp(17px,1.6vw,20px);max-width:60ch}
+.pill{display:inline-block;background:var(--acc);color:#fff;font-weight:600;font-size:14px;padding:6px 14px;border-radius:999px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.v{background:var(--mint);color:var(--acct)}.e{background:var(--amb);color:var(--ambt)}
+header{background:radial-gradient(120% 90% at 85% 0%,#0b5a43 0%,#052e22 60%);color:#fff;border-radius:0 0 50% 50%/0 0 48px 48px;padding-bottom:clamp(52px,6vw,84px)!important}
+header .small,header .meta{color:#a7f3d0}
+.meta{font-size:14px;margin:12px 0 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;margin-top:26px}
+.fig{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:18px}
+.fig b{display:block;font-size:clamp(30px,3.6vw,42px);line-height:1;font-weight:800;color:#34e0a8;letter-spacing:-.02em}
+.fig span{display:block;margin:8px 0 10px;color:#e6f7ef;font-size:15px}
+.fig a{display:inline-flex;align-items:center;gap:6px;min-height:40px;font-size:14px;font-weight:600;color:#052e22;background:#34e0a8;padding:8px 14px;border-radius:999px;text-decoration:none}.fig a:hover{background:#6ee7b7}.fig a::after{content:"↗";font-weight:800}.fig small{display:block;margin-top:8px;font-size:13px;color:#a7f3d0}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px;margin-top:8px}
+.flow div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;position:relative}
+.flow b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;margin-bottom:10px}
+.flow div.bad b{background:#d64545}
+.cost{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:center}
+@media(max-width:760px){.cost{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:clamp(44px,7vw,76px);font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--acct)}
+.calc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.calc div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.calc div:last-child{border:0;font-weight:800}
+.fix{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}
+.fix div{border-radius:20px;padding:22px;background:var(--deep);color:#ecfdf5}
+.fix h3{color:#34e0a8}
+.fix p{margin:0;color:#d1fae5}
+/* prototype */
+#proto{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px;align-items:start;margin-top:22px}
+@media(max-width:880px){#proto{grid-template-columns:minmax(0,1fr)}.phone{margin:0 auto}}
+.phone{width:min(320px,100%);background:#0d0e10;border-radius:40px;padding:11px;box-shadow:0 30px 60px -30px rgba(6,78,59,.6),inset 0 0 0 2px #2b2d31}
+.scr{background:#f3faf7;color:#111;border-radius:30px;min-height:600px;overflow:hidden;display:flex;flex-direction:column;color-scheme:light}
+.sb{display:flex;justify-content:space-between;font-size:13px;font-weight:600;padding:12px 20px 10px;background:var(--acc);color:#fff}
+.ph{padding:14px 16px 16px;flex:1;display:flex;flex-direction:column;gap:12px}
+.ph h4{margin:0;font-size:20px;line-height:1.15}
+.pc{background:#fff;border-radius:16px;padding:14px;border:1px solid #d9eee5}
+.pc .k{font-size:13px;color:#5b5f64}.pc .n{font-size:21px;font-weight:800}
+.wkc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:10px 0 6px}.wkc button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:92px;padding:0;border:0;background:none;cursor:pointer;font:inherit;color:#5b5f64;font-size:11px}.wkc i{display:block;width:100%;max-width:26px;border-radius:6px 6px 2px 2px;background:#a7f3d0;font-style:normal}.wkc b{font-size:11px;color:#111}.wkc button[aria-pressed=true] i{background:#00bd84}.wkc button[aria-pressed=true]{color:#05966a;font-weight:700}.dsel{display:flex;justify-content:space-between;gap:8px;background:#ecfdf5;border-radius:12px;padding:10px 12px;font-size:14px}.dsel b{font-size:16px}.banner{background:var(--deep);color:#fff;border-radius:16px;padding:14px}
+.banner p{margin:0 0 10px;font-size:15px}
+.pb{display:block;width:100%;min-height:46px;border:0;border-radius:999px;background:var(--acc);color:#fff;font-weight:700;font-size:16px;cursor:pointer;font-family:inherit}
+.pb.sec{background:#fff;color:var(--deep);border:1.5px solid var(--acc)}
+.step{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.step button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--acc);background:#fff;font-size:22px;color:var(--deep);cursor:pointer}
+.step b{font-size:19px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid #d9eee5;border-radius:16px;padding:14px;color:#111;cursor:pointer;font-family:inherit}
+.opt[aria-pressed=true]{border-color:var(--acc);background:#ecfdf5}
+.opt[disabled]{opacity:.45;cursor:not-allowed}
+.opt strong{display:block;font-size:16px}.opt span{display:block;font-size:13px;color:#4d5157;margin-top:3px}
+.opt em{font-style:normal;font-weight:700;color:#05966a;font-size:14px;display:block;margin-top:6px}
+.back{background:none;border:0;color:#5b5f64;font-size:14px;padding:6px 0;text-align:left;min-height:44px;cursor:pointer;font-family:inherit}
+.tick{width:54px;height:54px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:800}
+.navb{display:flex;justify-content:space-around;border-top:1px solid #d9eee5;padding:10px 0 14px;font-size:12px;color:#7a7e83}.navb b{color:#05966a}
+.board{background:var(--bg);border:1px solid var(--line);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:16px;box-shadow:0 20px 50px -30px rgba(6,78,59,.45)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600}
+tr.new td{background:var(--mint)}
+td button{min-height:38px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--acc);background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+td button[disabled]{border-color:var(--line);color:var(--acct);cursor:default}
+.res{display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:14px}
+@media(max-width:520px){.row{grid-template-columns:100px minmax(0,1fr) 46px}}
+.track{height:26px;background:var(--card);border-radius:999px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:999px}
+.row b{text-align:right}
+label{font-size:14px;display:flex;justify-content:space-between;gap:8px}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.scroll{overflow-x:auto}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:2px;background:var(--line);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.plan div{background:var(--bg);padding:18px}.plan span{font-size:13px;font-weight:700;color:var(--acct)}
+ul{padding-left:1.2em;margin:0 0 1em}li{margin:.3em 0;max-width:66ch}
+.why{background:var(--acc);color:#052e22}.why a{color:#052e22}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){.track i{transition:width .35s ease}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="in">
+<span class="pill">Product idea for Zypp Electric</span>
+<p class="meta">By Ratnesh Jaiswal · December 2026 · Independent work from public sources, not affiliated with Zypp</p>
+<h1>This Diwali, Zypp had the scooters and the orders. The riders had gone home.</h1>
+<p class="lead">A simple fix: let riders tell Zypp before they leave, so every scooter they leave behind keeps earning.</p>
+<div class="figs">
+<div class="fig"><b>70–80%</b><span>Zypp's fleet utilisation over the 42-day festive period, against 85–90% normally</span><a href="https://www.autocarpro.in/news/festive-rider-shortfall-pulls-utilisation-down-at-zypp-and-hala-mobility-136149" target="_blank" rel="noopener">Read the source</a><small>Verified · Autocar Professional, 25 Nov 2026</small></div>
+<div class="fig"><b>+15–20%</b><span>more demand than a normal month for the riders who stayed</span><a href="https://www.autocarpro.in/news/festive-rider-shortfall-pulls-utilisation-down-at-zypp-and-hala-mobility-136149" target="_blank" rel="noopener">Read the source</a><small>Verified · same report</small></div>
+<div class="fig"><b>"Still compiling"</b><span>what Ride Pause and the festive offers cost per rider, and how many riders they kept</span><a href="https://www.autocarpro.in/news/festive-rider-shortfall-pulls-utilisation-down-at-zypp-and-hala-mobility-136149" target="_blank" rel="noopener">Read the source</a><small>Verified · same report</small></div>
+</div>
+</div>
+</header>
+
+<section class="band">
+<div class="in">
+<h2>What's happening, in three steps</h2>
+<div class="flow">
+<div class="bad"><b>1</b><h3>Riders go home</h3><p style="margin:0">Delhi-NCR had the widest gap: many riders there come from UP and Bihar and travel home for Diwali and Chhath.</p></div>
+<div class="bad"><b>2</b><h3>Zypp finds out late</h3><p style="margin:0">Usually only when the rider stops showing up. There's no advance list of who leaves when, or who comes back when.</p></div>
+<div class="bad"><b>3</b><h3>Scooters stand during peak demand</h3><p style="margin:0">Orders are at their highest, but scooters wait at the hub. The lease and loan on each one are paid anyway.</p></div>
+</div>
+<p class="small" style="margin-top:14px">Zypp has already acted: Ride Pause (keep your scooter for up to 17 days), a Diwali 1+1 week offer and a lucky draw for 60 days without a break. These are good. What's missing is knowing early, and knowing which offer works.</p>
+</div>
+</section>
+
+<section class="band" style="background:var(--card)">
+<div class="in cost">
+<div>
+<h2>What one festive season costs</h2>
+<p><span class="big">₹1.6–6.5 Cr</span></p>
+<p>In rent alone, around <b>₹4 Cr</b> at the middle of the range, before lost delivery commissions. With an EBITDA margin of about 2%, that's a lever worth pulling.</p>
+<p><span class="tag e">My estimate</span> <span class="small">built only from the verified numbers. Zypp may count utilisation differently, and riders on Ride Pause may still pay part of their rent.</span></p>
+</div>
+<div class="calc">
+<div><span>Scooters <span class="tag v">Verified</span></span><b>about 31,000</b></div>
+<div><span>Utilisation lost (85–90% → 70–80%) <span class="tag v">Verified</span></span><b>5 to 20 points</b></div>
+<div><span>Festive period, Oct 11 – Nov 21 <span class="tag v">Verified</span></span><b>42 days</b></div>
+<div><span>Daily rent per scooter <span class="tag v">Verified</span></span><b>about ₹250</b></div>
+<div><span>31,000 × 5–20% × 42 × ₹250</span><b>₹1.6–6.5 Cr</b></div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="in">
+<h2>The fix: Break Planner</h2>
+<div class="fix">
+<div><h3>1 · Rider tells early</h3><p>In the Zypp app: "Going home? Plan your break." The rider picks dates and chooses to keep the scooter (Ride Pause) or release it and get one guaranteed on return.</p></div>
+<div><h3>2 · Hub reuses the scooter</h3><p>The hub sees who leaves and returns each day. Released scooters go to standby riders the same day, so they keep earning.</p></div>
+<div><h3>3 · Leadership sees what works</h3><p>Every break is logged: who left, who came back on time, and what each offer cost. That answers the question Zypp says it is still working on.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" style="background:var(--card)" id="prototype">
+<div class="in">
+<h2>Try it</h2>
+<p>Plan a break on the phone. It appears on the hub board. Move the slider to see what the plan could win back.</p>
+<p class="small">Clickable concept. Rider names, dates and the reassignment rate are samples; city fleet sizes and festive utilisation are from Autocar Professional, 25 Nov 2026.</p>
+<div id="proto">
+<div class="phone" aria-label="Rider app concept">
+<div class="scr">
+<div class="sb"><span>9:41</span><span>Zypp Pilot · concept</span></div>
+<div class="ph" id="ph"></div>
+<div class="navb"><b>Home</b><span>Earnings</span><span>Swap</span><span>Help</span></div>
+</div>
+</div>
+<div class="board" aria-label="Hub board concept">
+<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center">
+<div><h3 style="margin:0">Hub board</h3><span class="small" id="sub"></span></div>
+<div class="seg" id="cities" role="group" aria-label="City"></div>
+</div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Rider (sample)</th><th>Away</th><th>Choice</th><th>Scooter</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<div>
+<label for="d">Riders who plan their break in the app <output id="dO"></output></label>
+<input type="range" id="d" min="0" max="100" step="5" value="60">
+</div>
+<div class="res">
+<div class="row"><span>Festive season today</span><div class="track"><i id="b1" style="background:light-dark(#c9d6d0,#2c463c)"></i></div><b id="t1"></b></div>
+<div class="row"><span>With Break Planner</span><div class="track"><i id="b2" style="background:var(--acc)"></i></div><b id="t2"></b></div>
+<div class="row"><span>Normal month</span><div class="track"><i id="b3" style="background:var(--deep)"></i></div><b id="t3"></b></div>
+</div>
+<p style="margin:0"><b id="win"></b></p>
+<p class="small" style="margin:0">How it's worked out: utilisation today 75% and normally 87.5% (middle of the verified ranges). The plan wins back the gap × riders who plan × 50% of released scooters reused (my assumption). Rent recovered = fleet × points won back × 42 days × ₹250.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="in">
+<h2>Fact check: what's verified, and what I still need to learn</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Statement</th><th>Status</th><th>Source</th></tr></thead>
+<tbody id="facts"></tbody>
+</table></div>
+<h3 style="margin-top:26px">What only Zypp's data can tell</h3>
+<ul>
+<li>How many riders left, from which hubs, and how many came back late or never</li>
+<li>Whether riders would declare their dates in advance (test with 20 riders first)</li>
+<li>How many standby riders each hub can call on</li>
+<li>How Zypp defines utilisation, and what riders on Ride Pause pay</li>
+</ul>
+</div>
+</section>
+
+<section class="band" style="background:var(--card)">
+<div class="in">
+<h2>A 30-day pilot, before Holi</h2>
+<div class="plan">
+<div><span>Week 1 · Learn</span><p style="margin:6px 0 0">Query last season's rental data: who left, from where, for how long. Talk to 20 riders and 5 hub managers.</p></div>
+<div><span>Week 2 · Build simple</span><p style="margin:6px 0 0">"Plan a break" screen in the app. The hub board starts as a Google Sheet with automatic alerts. No big build.</p></div>
+<div><span>Weeks 3–4 · Run</span><p style="margin:6px 0 0">One city, some hubs with the plan and some without, around the next festival.</p></div>
+<div><span>After · Decide</span><p style="margin:6px 0 0">Compare the hubs. If utilisation holds better, roll out to every city before Diwali 2027.</p></div>
+</div>
+<p style="margin-top:18px"><b>One number to watch:</b> the share of scooters out earning during festival weeks.</p>
+</div>
+</section>
+
+<section class="band why">
+<div class="in">
+<h2>Why I can do this</h2>
+<p style="max-width:75ch">This is the work I already do: writing PRDs and user stories with product and tech teams, using SQL and dashboards to find where things get stuck, automating operations workflows, and keeping several teams on one deadline. Earlier, as an Associate Product Manager at ExamFactor, I did market and competitor research, wireframes and product launches. I'd love to do this kind of work in Zypp's Founder's Office or as an APM.</p>
+<p style="margin:0"><b>Ratnesh Jaiswal</b> · <a href="https://ratneshjaiswal-tech.github.io" target="_blank" rel="noopener">ratneshjaiswal-tech.github.io</a> · ratneshjaiswal101@gmail.com</p>
+</div>
+</section>
+
+<section class="band">
+<div class="in small">
+<p><b>Sources</b> · <a href="https://www.autocarpro.in/news/festive-rider-shortfall-pulls-utilisation-down-at-zypp-and-hala-mobility-136149" target="_blank" rel="noopener">Autocar Professional, 25 Nov 2026 (Anurag Chaturvedi)</a> · <a href="https://inc42.com/features/inside-zypp-electrics-bold-diversification-drive-beyond-indias-tier-i/" target="_blank" rel="noopener">Inc42, 12 Nov 2025 (Tapanjana Rudra)</a> · <a href="https://www.airnews.in/articles/1985712222-zypp-and-hala-mobility-ev-fleet-utilisation-slumps-to-70-over-festive-rider-shortfall" target="_blank" rel="noopener">AIR News, same story</a></p>
+<p>Every figure marked Verified was checked word for word against these articles in December 2026. They are what Zypp told the press, not audited numbers.</p>
+</div>
+</section>
+
+<script>
+{
+const AC="https://www.autocarpro.in/news/festive-rider-shortfall-pulls-utilisation-down-at-zypp-and-hala-mobility-136149",IN="https://inc42.com/features/inside-zypp-electrics-bold-diversification-drive-beyond-indias-tier-i/";
+const facts=[
+["Zypp rents about 31,000 electric scooters",1,"Autocar, Nov 2026",AC],
+["Festive period ran Oct 11 – Nov 21 (42 days)",1,"Autocar, Nov 2026",AC],
+["Utilisation stayed between 70% and 80%",1,"Autocar, Nov 2026",AC],
+["Expected back to 85–90% within three weeks",1,"Autocar, Nov 2026",AC],
+["Riders who stayed saw 15–20% more demand",1,"Autocar, Nov 2026",AC],
+["Widest gap in Delhi-NCR; riders go home for Diwali and Chhath",1,"Autocar, Nov 2026",AC],
+["Delhi-NCR 9–10k vehicles, Bengaluru 10–11k, Hyderabad passed 3,000",1,"Autocar, Nov 2026",AC],
+["Ride Pause: pause up to 17 days and keep the scooter",1,"Autocar, Nov 2026",AC],
+["Zypp still compiling cost per rider and riders kept",1,"Autocar, Nov 2026",AC],
+["Adds 2,000–2,500 vehicles a month",1,"Autocar, Nov 2026",AC],
+["Daily rent around ₹250",1,"Inc42, Nov 2025",IN],
+["EBITDA margin about 2% (Sept 2025); FY25 revenue ₹448 Cr",1,"Inc42, Nov 2025",IN],
+["₹1.6–6.5 Cr of rent lost in one festive season",0,"My calculation from the rows above",""],
+["Riders will declare their dates if it protects their scooter",0,"To test with riders",""]];
+document.getElementById('facts').innerHTML=facts.map(f=>`<tr><td>${f[0]}</td><td><span class="tag ${f[1]?'v':'e'}">${f[1]?'Verified':'Estimate'}</span></td><td>${f[3]?`<a href="${f[3]}" target="_blank" rel="noopener">${f[2]} ↗</a>`:f[2]}</td></tr>`).join('');
+
+const C={"Delhi-NCR":{f:9500,h:"Gurugram hub"},"Bengaluru":{f:10500,h:"Koramangala hub"},"Hyderabad":{f:3000,h:"Gachibowli hub"}};
+const base=[["Sunil",4,12,"release"],["Mohd. Arif",5,9,"keep"],["Pankaj",6,15,"release"],["Deepak",8,20,"release"]];
+const NOW=75,NORM=87.5,REUSE=.5,DAYS=42,RENT=250;
+const st=Object.assign({city:"Delhi-NCR",d:60,step:"home",day:5,lead:3,days:10,pick:"release",mine:null,done:{}},{});
+const $=i=>document.getElementById(i);
+const dt=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.toLocaleDateString('en-IN',{day:'numeric',month:'short'})};
+const fmt=n=>Math.round(n).toLocaleString('en-IN');
+const rs=n=>n>=1e7?`₹${(n/1e7).toFixed(1)} Cr`:`₹${(n/1e5).toFixed(1)} lakh`;
+
+function board(){
+ const c=C[st.city];
+ $('cities').innerHTML=Object.keys(C).map(k=>`<button type="button" data-c="${k}" aria-pressed="${k===st.city}">${k}</button>`).join('');
+ $('sub').textContent=`${c.h} · next 3 weeks · fleet ${fmt(c.f)}`;
+ const list=(st.mine?[["Ravi (you)",st.mine.lead,st.mine.days,st.mine.pick,1]]:[]).concat(base);
+ $('rows').innerHTML=list.map((r,i)=>{const k=st.city+r[0],dn=st.done[k];
+  const sc=r[3]==='keep'?'<span class="small">Held for rider</span>':`<button type="button" data-k="${k}" ${dn?'disabled':''}>${dn?'With standby rider ✓':'Give to standby rider'}</button>`;
+  return`<tr class="${r[4]?'new':''}"><td>${r[0]}</td><td>${dt(r[1])} – ${dt(r[1]+r[2])}</td><td>${r[3]==='keep'?'Keep (Ride Pause)':'Release'}</td><td>${sc}</td></tr>`}).join('');
+ const gap=NORM-NOW,won=gap*st.d/100*REUSE,withP=NOW+won;
+ $('dO').textContent=st.d+'%';$('d').value=st.d;
+ [[1,NOW],[2,withP],[3,NORM]].forEach(([i,v])=>{$('b'+i).style.width=v+'%';$('t'+i).textContent=v.toFixed(1).replace('.0','')+'%'});
+ $('win').textContent=`${st.city}: about ${fmt(c.f*won/100)} more scooters earning each day, roughly ${rs(c.f*won/100*DAYS*RENT)} of rent recovered over one festive season.`;
+}
+const WEEK=[["Mon",24,1290],["Tue",27,1440],["Wed",22,1170],["Thu",0,0],["Fri",29,1560],["Sat",33,1760],["Sun",26,1390]];
+function weekCard(){const o=WEEK.reduce((a,d)=>a+d[1],0),r=WEEK.reduce((a,d)=>a+d[2],0),act=WEEK.filter(d=>d[1]).length,mx=Math.max(...WEEK.map(d=>d[1])),s=WEEK[st.day];
+return`<div class="pc"><div class="k">This week</div><div class="n">₹${r.toLocaleString('en-IN')}</div><div class="k">${o} orders · ${act} days active</div>
+<div class="wkc">${WEEK.map((d,i)=>`<button type="button" data-day="${i}" aria-pressed="${i===st.day}" aria-label="${d[0]}: ${d[1]} orders"><b>${d[1]||'off'}</b><i style="height:${d[1]?Math.round(d[1]/mx*56):3}px"></i>${d[0]}</button>`).join('')}</div>
+<div class="dsel">${s[1]?`<span>${s[0]}<br><b>${s[1]} orders</b></span><span style="text-align:right">Earned<br><b>₹${s[2].toLocaleString('en-IN')}</b></span>`:`<span>${s[0]}<br><b>Day off</b></span><span style="text-align:right">Orders<br><b>0</b></span>`}</div></div>`}
+function phone(){
+ const p=$('ph'),keepOk=st.days<=17;
+ if(!keepOk&&st.pick==='keep')st.pick='release';
+ if(st.step==='home')p.innerHTML=`<h4>Good evening, Ravi</h4>
+${weekCard()}
+<div class="banner"><p><b>Going home for the festival?</b><br>Plan your break. Your scooter stays safe, and one is ready when you're back.</p><button class="pb" type="button" data-go="plan">Plan my break</button></div>
+<p style="font-size:12px;color:#7a7e83;margin:0">Sample rider. Numbers sized to public figures: about ₹35–40k a month in Delhi and about 28 orders a day.</p>`;
+ if(st.step==='plan')p.innerHTML=`<button class="back" type="button" data-go="home">‹ Back</button><h4>When are you going?</h4>
+<div class="pc"><div class="k">Leaving in</div><div class="step"><button type="button" data-n="lead" data-v="-1" aria-label="Fewer days">−</button><b>${st.lead} day${st.lead>1?'s':''}</b><button type="button" data-n="lead" data-v="1" aria-label="More days">+</button></div><div class="k">${dt(st.lead)}</div></div>
+<div class="pc"><div class="k">Away for</div><div class="step"><button type="button" data-n="days" data-v="-1" aria-label="Fewer days">−</button><b>${st.days} days</b><button type="button" data-n="days" data-v="1" aria-label="More days">+</button></div><div class="k">Back on ${dt(st.lead+st.days)}</div></div>
+<button class="pb" type="button" data-go="opt">Next</button>`;
+ if(st.step==='opt')p.innerHTML=`<button class="back" type="button" data-go="plan">‹ Back</button><h4>What about your scooter?</h4>
+<button class="opt" type="button" data-pick="keep" aria-pressed="${st.pick==='keep'}" ${keepOk?'':'disabled'}><strong>Keep it (Ride Pause)</strong><span>${keepOk?`It waits for you for ${st.days} days.`:'Ride Pause covers up to 17 days.'}</span></button>
+<button class="opt" type="button" data-pick="release" aria-pressed="${st.pick==='release'}"><strong>Release it</strong><span>No rent while you're away. A scooter is guaranteed at your hub on ${dt(st.lead+st.days)}.</span><em>Bonus if you're back on time</em></button>
+${st.pick==='release'?'<div class="pc" style="font-size:13px">Take 4 photos of the scooter before you go. It records its condition, so your deposit is safe.</div>':''}
+<button class="pb" type="button" data-go="done">Confirm</button>`;
+ if(st.step==='done')p.innerHTML=`<div class="tick">✓</div><h4>Break planned</h4>
+<div class="pc"><div class="k">Away</div><div class="n" style="font-size:18px">${dt(st.lead)} – ${dt(st.lead+st.days)}</div></div>
+<div class="pc" style="font-size:14px">${st.pick==='keep'?'Your scooter is held for you.':'A scooter will be ready at your hub when you return.'} We'll remind you 2 days before. Your hub has been told.</div>
+<button class="pb" type="button" data-go="home">Done</button><button class="pb sec" type="button" data-go="plan">Change dates</button>`;
+}
+function draw(){phone();board()}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.c)st.city=t.dataset.c;
+ else if(t.dataset.k)st.done[t.dataset.k]=1;
+ else if(t.dataset.n){const n=t.dataset.n;st[n]=Math.min(30,Math.max(1,st[n]+(+t.dataset.v)))}
+ else if(t.dataset.pick)st.pick=t.dataset.pick;
+ else if(t.dataset.day)st.day=+t.dataset.day;
+ else if(t.dataset.go){if(t.dataset.go==='done')st.mine={lead:st.lead,days:st.days,pick:st.pick};st.step=t.dataset.go}
+ else return;
+ draw();
+});
+$('d').addEventListener('input',e=>{st.d=+e.target.value;board()});
+draw();
+}
+</script>
+</body>
+</html>
